@@ -1,0 +1,23 @@
+# For your own machine: docker compose up --build
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      DATABASE_URL: postgres://postgres@db:5432/postgres
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      # Only the services in this file can reach the database.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes: ["data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      retries: 30
+
+volumes:
+  data:
